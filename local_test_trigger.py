@@ -99,6 +99,8 @@ import time
 from shared.database import get_db
 from functions.lead_hospitality.main import send_welcome_email, send_mini_model_email
 from google.cloud import firestore # Import to get server timestamp
+from google.cloud.firestore_v1.base_query import FieldFilter, Or
+
 
 def watch_for_leads():
     db = get_db()
@@ -107,8 +109,18 @@ def watch_for_leads():
     while True:
         try:
             # TARGET: Only those who haven't received the hospitality welcome yet
-            leads_ref = db.collection("leads").where("hospitality_notified", "==", False).limit(10)
+            #leads_ref = db.collection("leads").where("hospitality_notified", "==", False).limit(10)
+
+            # --- THE APEX FIX: COMPOSITE OR QUERY ---
+            # This finds leads where EITHER stage is still False
+            unfinished_filter = Or([
+                FieldFilter("hospitality_notified", "==", False),
+                FieldFilter("mini_model_notified", "==", False)
+            ])
+            
+            leads_ref = db.collection("leads").where(filter=unfinished_filter).limit(10)
             leads = leads_ref.stream()
+
             '''
             for lead in leads:
                 if lead.id in processed_ids: continue

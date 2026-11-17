@@ -682,6 +682,15 @@ def send_mini_model_email(user_email, industry, raw_items):
     # Get current year for the footer
     current_year = datetime.datetime.now().year
 
+
+    # Change the link and the button text inside the Apex CTA Card
+    # 1. Fetch the Hub Base URL from the environment
+    # Default to production if the variable is missing (Safety move)
+    hub_base = os.environ.get("HUB_BASE_URL", "https://www.smartrecshub.com")
+
+    registration_url = f"{hub_base}/?mode=signup"
+
+
     # 4. Construct the Full Apex Document
     # Note: I removed the {/* comments */} which caused the error
     full_html = f"""
@@ -715,10 +724,14 @@ def send_mini_model_email(user_email, industry, raw_items):
                   </p>
               </div>
 
+              <a href="{registration_url}" style="display: inline-block; background-color: #3b82f6; color: white; padding: 20px 45px; border-radius: 16px; text-decoration: none; font-weight: 900; font-size: 18px;">
+                Step 3: Create Your Hub Account & Start Your Growth Journey
+              </a>
+             <!--
               <a href="https://www.smartrecshub.com" style="display: inline-block; background-color: #3b82f6; color: white; padding: 20px 45px; border-radius: 16px; text-decoration: none; font-weight: 900; font-size: 18px;">
                   Start Your 10x Journey
               </a>
-              
+                -->
               <p style="margin-top: 25px; font-size: 11px; opacity: 0.5; letter-spacing: 1px; font-weight: bold;">
                   AUTOMATED GROWTH • ZERO-TOUCH MAINTENANCE • UNIVERSAL SCALE
               </p>
